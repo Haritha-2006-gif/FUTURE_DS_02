@@ -1,0 +1,128 @@
+# Import Libraries
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+# Set style
+sns.set(style="whitegrid")
+
+# STEP 1: LOAD DATA
+# Load dataset (change path if needed)
+df = pd.read_csv("/content/WA_Fn-UseC_-Telco-Customer-Churn.csv")
+
+print("Dataset Loaded Successfully!\n")
+print(df.head())
+
+# STEP 2: DATA CLEANING
+
+
+# Convert TotalCharges to numeric
+df['TotalCharges'] = pd.to_numeric(df['TotalCharges'], errors='coerce')
+
+# Handle missing values
+df = df.dropna()
+
+# Convert Churn to binary
+df['Churn'] = df['Churn'].map({'Yes': 1, 'No': 0})
+
+print("\nData Cleaning Completed!")
+
+
+# STEP 3: BASIC INFO
+print("\nDataset Info:")
+print(df.info())
+
+print("\nChurn Distribution:")
+print(df['Churn'].value_counts())
+
+# STEP 4: CHURN RATE
+
+churn_rate = df['Churn'].mean() * 100
+print(f"\nOverall Churn Rate: {churn_rate:.2f}%")
+
+
+# STEP 5: VISUALIZATION - CHURN DISTRIBUTION
+
+plt.figure()
+sns.countplot(x='Churn', data=df)
+plt.title("Churn Distribution (0 = No, 1 = Yes)")
+plt.show()
+
+
+# STEP 6: CHURN BY CONTRACT TYPE
+# ==========================================
+
+plt.figure()
+sns.countplot(x='Contract', hue='Churn', data=df)
+plt.title("Churn by Contract Type")
+plt.xticks(rotation=20)
+plt.show()
+
+# ==========================================
+# STEP 7: CHURN BY PAYMENT METHOD
+# ==========================================
+
+plt.figure()
+sns.countplot(y='PaymentMethod', hue='Churn', data=df)
+plt.title("Churn by Payment Method")
+plt.show()
+
+# ==========================================
+# STEP 8: TENURE ANALYSIS
+# ==========================================
+
+plt.figure()
+sns.histplot(df[df['Churn']==0]['tenure'], bins=30, label="Stayed", kde=True)
+sns.histplot(df[df['Churn']==1]['tenure'], bins=30, label="Churned", kde=True)
+plt.legend()
+plt.title("Customer Tenure Distribution")
+plt.show()
+
+# ==========================================
+# STEP 9: NUMERICAL CORRELATION
+# ==========================================
+
+plt.figure()
+sns.heatmap(df.corr(numeric_only=True), annot=True, cmap='coolwarm')
+plt.title("Correlation Matrix")
+plt.show()
+
+# ==========================================
+# STEP 10: CUSTOMER SEGMENTATION
+# ==========================================
+
+# Group by Contract and calculate churn rate
+contract_churn = df.groupby('Contract')['Churn'].mean() * 100
+print("\nChurn Rate by Contract:")
+print(contract_churn)
+
+# Group by Payment Method
+payment_churn = df.groupby('PaymentMethod')['Churn'].mean() * 100
+print("\nChurn Rate by Payment Method:")
+print(payment_churn)
+
+# ==========================================
+# STEP 11: CUSTOMER LIFETIME VALUE (Approx)
+# ==========================================
+
+# Simple CLV approximation
+df['CLV'] = df['MonthlyCharges'] * df['tenure']
+
+avg_clv = df['CLV'].mean()
+print(f"\nAverage Customer Lifetime Value: {avg_clv:.2f}")
+
+# STEP 12: KEY INSIGHTS
+
+print("\n🔍 KEY INSIGHTS:")
+
+print("- Month-to-month contract customers have higher churn.")
+print("- Customers with low tenure are more likely to leave.")
+print("- Electronic check users show higher churn behavior.")
+print("- Long-term customers are more stable and valuable.")
+
+# STEP 13: SAVE CLEAN DATA
+
+df.to_csv("cleaned_churn_data.csv", index=False)
+
+print("\nAnalysis Completed Successfully!")
